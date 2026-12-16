@@ -1,0 +1,54 @@
+#include <Library/PcdLib.h>
+
+#include <IndustryStandard/Acpi.h>
+
+typedef struct {
+  EFI_ACPI_6_6_GTDT_GT_BLOCK_STRUCTURE       Details;
+  EFI_ACPI_6_6_GTDT_GT_BLOCK_TIMER_STRUCTURE Frame0;
+} VINCE_GTDT_GT_BLOCK;
+
+typedef struct {
+  EFI_ACPI_6_6_GENERIC_TIMER_DESCRIPTION_TABLE Header;
+  VINCE_GTDT_GT_BLOCK                          TimerBlock;
+} VINCE_GTDT;
+
+VINCE_GTDT GtdtTable = {
+  .Header = {
+    .Header = {
+      .Signature       = EFI_ACPI_6_6_GENERIC_TIMER_DESCRIPTION_TABLE_SIGNATURE,
+      .Length          = sizeof (VINCE_GTDT),
+      .Revision        = EFI_ACPI_6_6_GENERIC_TIMER_DESCRIPTION_TABLE_REVISION,
+      .OemId           = {'Q', 'C', 'O', 'M', ' ', ' '},
+      .OemTableId      = FixedPcdGet64 (PcdAcpiDefaultOemTableId),
+      .OemRevision     = FixedPcdGet32 (PcdAcpiDefaultOemRevision),
+      .CreatorId       = FixedPcdGet32 (PcdAcpiDefaultCreatorId),
+      .CreatorRevision = FixedPcdGet32 (PcdAcpiDefaultCreatorRevision)
+    },
+    .CntControlBasePhysicalAddress = MAX_UINT64,
+    .CntReadBasePhysicalAddress    = MAX_UINT64,
+    .PlatformTimerCount            = 1,
+    .PlatformTimerOffset            = OFFSET_OF (VINCE_GTDT, TimerBlock),
+    .SecurePL1TimerGSIV            = FixedPcdGet32 (PcdArmArchTimerSecIntrNum),
+    .NonSecurePL1TimerGSIV         = FixedPcdGet32 (PcdArmArchTimerIntrNum),
+    .VirtualTimerGSIV              = FixedPcdGet32 (PcdArmArchTimerVirtIntrNum),
+    .NonSecurePL2TimerGSIV         = FixedPcdGet32 (PcdArmArchTimerHypIntrNum)
+  },
+  .TimerBlock = {
+    .Details = {
+      .Type              = EFI_ACPI_6_6_GTDT_GT_BLOCK,
+      .Length            = sizeof (VINCE_GTDT_GT_BLOCK),
+      .CntCtlBase        = 0x0B120000,
+      .GTBlockTimerCount = 1,
+      .GTBlockTimerOffset = OFFSET_OF (VINCE_GTDT_GT_BLOCK, Frame0)
+    },
+    .Frame0 = {
+      .GTFrameNumber         = 0,
+      .CntBaseX              = 0x0B121000,
+      .CntEL0BaseX           = 0x0B122000,
+      .GTxPhysicalTimerGSIV  = 40,
+      .GTxVirtualTimerGSIV   = 39
+    }
+  }
+};
+
+VOID *ReferenceAcpiTable = (VOID *)&GtdtTable;

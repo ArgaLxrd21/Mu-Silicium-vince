@@ -5668,6 +5668,40 @@
 </details>
 
 <details>
+<summary><b><strong>Snapdragon 625 Devices</strong></b></summary>
+
+<br>
+
+<details>
+<summary><b><strong>Xiaomi Devices</strong></b></summary>
+
+## Xiaomi Redmi 5 Plus
+
+**State:** Inactive <br>
+**Codename:** vince
+
+### UEFI Status
+
+| Feature            | Description | State |
+|:-------------------|:------------|:-----:|
+| Display            |             | ❌    |
+| Internal Storage   |             | ❌    |
+| Side Buttons       |             | ❌    |
+| USB Host Mode      |             | ❌    |
+| USB Device Mode    |             | ❌    |
+| USB Power Delivery |             | ❌    |
+| Mass Storage       |             | ❌    |
+| SD Card            |             | ❌    |
+| Windows Boot       |             | ❌    |
+| Linux Boot         |             | ❌    |
+
+</details>
+
+---
+
+</details>
+
+<details>
 <summary><b><strong>Snapdragon 660 Devices</strong></b></summary>
 
 <br>

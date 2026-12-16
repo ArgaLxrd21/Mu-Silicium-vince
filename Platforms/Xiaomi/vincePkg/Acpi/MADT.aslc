@@ -1,0 +1,56 @@
+#include <Library/PcdLib.h>
+
+#include <IndustryStandard/Acpi.h>
+
+#define VINCE_GICC(Index, Mpidr, Efficiency) \
+  { \
+    .Type                          = EFI_ACPI_6_6_GIC, \
+    .Length                        = sizeof (EFI_ACPI_6_6_GIC_STRUCTURE), \
+    .CPUInterfaceNumber            = (Index), \
+    .AcpiProcessorUid              = (Index), \
+    .Flags                         = EFI_ACPI_6_6_GIC_ENABLED, \
+    .PhysicalBaseAddress           = FixedPcdGet64 (PcdGicInterruptInterfaceBase), \
+    .MPIDR                         = (Mpidr), \
+    .ProcessorPowerEfficiencyClass = (Efficiency) \
+  }
+
+typedef struct {
+  EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_HEADER Header;
+  EFI_ACPI_6_6_GIC_STRUCTURE                          GicC[8];
+  EFI_ACPI_6_6_GIC_DISTRIBUTOR_STRUCTURE              GicD;
+} VINCE_MADT;
+
+VINCE_MADT MadtTable = {
+  .Header = {
+    .Header = {
+      .Signature       = EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_SIGNATURE,
+      .Length          = sizeof (VINCE_MADT),
+      .Revision        = EFI_ACPI_6_6_MULTIPLE_APIC_DESCRIPTION_TABLE_REVISION,
+      .OemId           = {'Q', 'C', 'O', 'M', ' ', ' '},
+      .OemTableId      = FixedPcdGet64 (PcdAcpiDefaultOemTableId),
+      .OemRevision     = FixedPcdGet32 (PcdAcpiDefaultOemRevision),
+      .CreatorId       = FixedPcdGet32 (PcdAcpiDefaultCreatorId),
+      .CreatorRevision = FixedPcdGet32 (PcdAcpiDefaultCreatorRevision)
+    },
+    .LocalApicAddress = 0,
+    .Flags            = 0
+  },
+  .GicC = {
+    VINCE_GICC (0, 0x000, 0),
+    VINCE_GICC (1, 0x001, 0),
+    VINCE_GICC (2, 0x002, 0),
+    VINCE_GICC (3, 0x003, 0),
+    VINCE_GICC (4, 0x100, 1),
+    VINCE_GICC (5, 0x101, 1),
+    VINCE_GICC (6, 0x102, 1),
+    VINCE_GICC (7, 0x103, 1)
+  },
+  .GicD = {
+    .Type                = EFI_ACPI_6_6_GICD,
+    .Length              = sizeof (EFI_ACPI_6_6_GIC_DISTRIBUTOR_STRUCTURE),
+    .PhysicalBaseAddress = FixedPcdGet64 (PcdGicDistributorBase),
+    .GicVersion           = EFI_ACPI_6_6_GIC_V2
+  }
+};
+
+VOID *ReferenceAcpiTable = (VOID *)&MadtTable;
